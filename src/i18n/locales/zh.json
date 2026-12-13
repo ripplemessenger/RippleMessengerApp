@@ -157,6 +157,9 @@
     "filter_followed": "已关注",
     "json_title": "公告 JSON",
     "filter_by_tag": "按标签筛选",
+    "cooccurring_tags": "共现标签",
+    "show_raw": "显示原文",
+    "show_markdown": "显示 Markdown",
     "no_bulletins": "暂无公告"
   },
   "setting": {

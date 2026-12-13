@@ -151,6 +151,9 @@
     "not_logged_in": "로그인되어 있지 않음",
     "delete_selected_title": "선택 항목 삭제",
     "filter_by_tag": "태그로 필터",
+    "cooccurring_tags": "공존 태그",
+    "show_raw": "원문 표시",
+    "show_markdown": "마크다운 표시",
     "no_bulletins": "게시문이 없습니다"
   },
   "setting": {

@@ -14,10 +14,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Video from "react-native-video";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
+import { useDispatch, useSelector } from "react-redux";
 import { dbAPI } from "../db";
 import * as fileService from "../services/fileService";
 import { ACCENT } from "../lib/theme";
 import { FileImageExtRegex } from "../lib/AppConst";
+import { RequestMediaBulletin } from "../store/sagas/messenger.actions";
+import { VideoFeedPreload } from "../store/sagas/messenger.actions";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
 const VIDEO_EXT_REGEX = /^\.?(mp4|mov|avi|mkv|webm)$/i;
@@ -32,6 +35,10 @@ const PAGE_SIZE = 10;
  */
 export default function MediaFeedScreen({ navigation }) {
   const { t } = useTranslation();
+  const dispatch = useDispatch();
+  const randomBulletinList = useSelector(
+    (state) => state.Messenger.RandomBulletinList,
+  );
   const [items, setItems] = useState([]);
   const [loadedPage, setLoadedPage] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -71,12 +78,28 @@ export default function MediaFeedScreen({ navigation }) {
     loadPage(1);
   }, [loadPage]);
 
+  // When the server responds with new media bulletins (cached to local DB),
+  // reload the feed to pick them up.
+  const prevRandomListRef = useRef(null);
+  useEffect(() => {
+    if (
+      randomBulletinList &&
+      randomBulletinList.length > 0 &&
+      randomBulletinList !== prevRandomListRef.current
+    ) {
+      prevRandomListRef.current = randomBulletinList;
+      loadPage(1);
+    }
+  }, [randomBulletinList, loadPage]);
+
   const handleRefresh = useCallback(() => {
     if (refreshing) return;
     setRefreshing(true);
     setLoadedPage(0);
+    // Fetch new media bulletins from the server, then reload local DB
+    dispatch(RequestMediaBulletin({ limit: 20 }));
     loadPage(1);
-  }, [refreshing, loadPage]);
+  }, [refreshing, loadPage, dispatch]);
 
   const handleLoadMore = useCallback(() => {
     if (loadingMore || loadedPage >= totalPage) return;
@@ -98,6 +121,21 @@ export default function MediaFeedScreen({ navigation }) {
     setActiveIndex(index);
     visibleItemRef.current = index;
   }, []);
+
+  // Preload upcoming media files (active+1, active+2) when the active item changes
+  useEffect(() => {
+    if (activeIndex < 0 || activeIndex >= items.length) return;
+    const upcoming = [];
+    for (let i = activeIndex + 1; i < Math.min(activeIndex + 3, items.length); i++) {
+      const item = items[i];
+      if (item.file_hash) {
+        upcoming.push({ hash: item.file_hash, size: item.file_size || 0 });
+      }
+    }
+    if (upcoming.length > 0) {
+      dispatch(VideoFeedPreload({ items: upcoming }));
+    }
+  }, [activeIndex, items, dispatch]);
 
   // Bookmark toggle
   const handleBookmark = useCallback(async (hash) => {

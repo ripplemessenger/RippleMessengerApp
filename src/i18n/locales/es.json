@@ -151,6 +151,9 @@
     "not_logged_in": "No has iniciado sesión",
     "delete_selected_title": "Eliminar seleccionados",
     "filter_by_tag": "Filtrar por etiqueta",
+    "cooccurring_tags": "Etiquetas coocurrentes",
+    "show_raw": "Mostrar texto sin formato",
+    "show_markdown": "Mostrar markdown",
     "no_bulletins": "No hay boletines"
   },
   "setting": {

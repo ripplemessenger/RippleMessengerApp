@@ -151,6 +151,9 @@
     "not_logged_in": "ログインしていません",
     "delete_selected_title": "選択を削除",
     "filter_by_tag": "タグで絞り込み",
+    "cooccurring_tags": "共起タグ",
+    "show_raw": "プレーンテキストを表示",
+    "show_markdown": "Markdown を表示",
     "no_bulletins": "ブuletinがありません"
   },
   "setting": {

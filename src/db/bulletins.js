@@ -686,6 +686,50 @@ export const api = {
     return rows.map((r) => r.name);
   },
 
+  // Management: get tags that co-occur with the given selected tags.
+  // Returns all distinct tag names that appear on bulletins having ALL of the
+  // selected tags, excluding the already-selected tags themselves.
+  async getCooccurringTags(selectedTags) {
+    if (!Array.isArray(selectedTags) || selectedTags.length === 0) {
+      return [];
+    }
+    const db = await getDB();
+
+    let paramIndex = 0;
+    const params = [];
+    const addParam = (value) => {
+      paramIndex++;
+      params.push(value);
+      return `$${paramIndex}`;
+    };
+
+    // IN clause for selected tags (bulletins must have ALL of them)
+    const inPlaceholders = selectedTags.map((tag) => addParam(tag)).join(", ");
+    const countParam = addParam(selectedTags.length);
+
+    // NOT IN clause to exclude already-selected tags from the result
+    const notInPlaceholders = selectedTags.map((tag) => addParam(tag)).join(", ");
+
+    const query = `
+      SELECT DISTINCT t.name
+      FROM bulletin_tags bt
+      JOIN tags t ON bt.tag_id = t.id
+      WHERE bt.bulletin_hash IN (
+        SELECT bt2.bulletin_hash
+        FROM bulletin_tags bt2
+        JOIN tags t2 ON bt2.tag_id = t2.id
+        WHERE t2.name IN (${inPlaceholders})
+        GROUP BY bt2.bulletin_hash
+        HAVING COUNT(DISTINCT t2.name) = ${countParam}
+      )
+      AND t.name NOT IN (${notInPlaceholders})
+      ORDER BY t.name
+    `;
+
+    const rows = await db.select(query, params);
+    return rows.map((r) => r.name);
+  },
+
   // ---------- Media feed (bulletins with image/video files) ----------
 
   MEDIA_EXT: ['png','jpg','jpeg','gif','webp','mp4','mov','avi','mkv','webm'],

@@ -712,6 +712,20 @@ export function* RequestRandomBulletin() {
   }
 }
 
+export function* RequestMediaBulletin({ payload }) {
+  try {
+    const seed = yield select((state) => state.User.Seed);
+    if (!seed) return;
+    const limit = (payload && payload.limit) || 20;
+    const media_bulletin_request = yield call(() =>
+      mgAPI.genMediaBulletinRequest(seed, limit),
+    );
+    yield call(SendMessage, { msg: media_bulletin_request });
+  } catch (e) {
+    Logger.error("[RequestMediaBulletin] failed:", e.message);
+  }
+}
+
 export function* RequestServerAddress({ payload }) {
   try {
     const seed = yield select((state) => state.User.Seed);

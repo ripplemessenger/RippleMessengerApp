@@ -38,6 +38,8 @@ import {
   LoadAddressBulletin as LoadAddressBulletinAction,
   FetchAddressBulletinChain as FetchAddressBulletinChainAction,
   RequestRandomBulletin as RequestRandomBulletinAction,
+  RequestMediaBulletin as RequestMediaBulletinAction,
+  VideoFeedPreload as VideoFeedPreloadAction,
   SendFile as SendFileAction,
   SaveBulletinFile as SaveBulletinFileAction,
   FetchBulletinFile as FetchBulletinFileAction,
@@ -75,6 +77,8 @@ import {
   LoadAddressBulletin as LoadAddressBulletinHandler,
   FetchAddressBulletinChain as FetchAddressBulletinChainHandler,
   RequestRandomBulletin as RequestRandomBulletinHandler,
+  RequestMediaBulletin as RequestMediaBulletinHandler,
+  VideoFeedPreload as VideoFeedPreloadHandler,
   BulletinFileAdd as BulletinFileAddHandler,
   BulletinFileDel as BulletinFileDelHandler,
   BulletinTagAdd as BulletinTagAddHandler,
@@ -236,6 +240,18 @@ export function* watchMessenger() {
   yield takeEvery(
     RequestRandomBulletinAction.type,
     RequestRandomBulletinHandler,
+  );
+
+  // Request media bulletins from server
+  yield takeEvery(
+    RequestMediaBulletinAction.type,
+    RequestMediaBulletinHandler,
+  );
+
+  // Video feed preload — prefetch upcoming media files
+  yield takeEvery(
+    VideoFeedPreloadAction.type,
+    VideoFeedPreloadHandler,
   );
 
   // Bulletin forward — show forward modal then execute actual forward

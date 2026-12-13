@@ -151,6 +151,9 @@
     "not_logged_in": "Non connecté",
     "delete_selected_title": "Supprimer la sélection",
     "filter_by_tag": "Filtrer par tag",
+    "cooccurring_tags": "Tags co-occurrents",
+    "show_raw": "Afficher le texte brut",
+    "show_markdown": "Afficher le markdown",
     "no_bulletins": "Aucun bulletin"
   },
   "setting": {

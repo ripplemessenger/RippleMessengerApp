@@ -146,6 +146,7 @@ export default function BulletinDetailScreen({ route, navigation }) {
 
   const [replyText, setReplyText] = useState("");
   const [showJsonModal, setShowJsonModal] = useState(false);
+  const [showRaw, setShowRaw] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
@@ -386,6 +387,20 @@ export default function BulletinDetailScreen({ route, navigation }) {
               />
             </TouchableOpacity>
 
+            {/* Markdown/raw toggle */}
+            <TouchableOpacity
+              onPress={() => setShowRaw(!showRaw)}
+              activeOpacity={0.6}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityLabel={showRaw ? t("bulletin.show_markdown") : t("bulletin.show_raw")}
+            >
+              <Ionicons
+                name={showRaw ? "document-text-outline" : "code-slash-outline"}
+                size={22}
+                color={showRaw ? ACCENT : "#a89f85"}
+              />
+            </TouchableOpacity>
+
             {/* Inline bookmark toggle for main bulletin */}
             <TouchableOpacity
               onPress={handleBookmarkMain}
@@ -404,10 +419,17 @@ export default function BulletinDetailScreen({ route, navigation }) {
           {/* Divider */}
           <View className="h-px bg-secondary-light/30 mb-4" />
 
-          {/* Full content — rendered as markdown when possible */}
+          {/* Full content — rendered as markdown when possible, or raw text when toggled */}
           <View className="mb-2">
             {(() => {
               const { isMarkdown, html, plainText } = parsedContent;
+              if (showRaw) {
+                return (
+                  <Text className="text-base text-text-primary leading-relaxed whitespace-pre-wrap">
+                    {plainText}
+                  </Text>
+                );
+              }
               if (isMarkdown) {
                 return (
                   <RenderHTML

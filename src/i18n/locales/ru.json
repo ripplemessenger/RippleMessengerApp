@@ -151,6 +151,9 @@
     "not_logged_in": "Не вошёл в систему",
     "delete_selected_title": "Удалить выбранные",
     "filter_by_tag": "Фильтр по тегу",
+    "cooccurring_tags": "Сопутствующие теги",
+    "show_raw": "Показать исходный текст",
+    "show_markdown": "Показать Markdown",
     "no_bulletins": "Нет бюллетеней"
   },
   "setting": {
