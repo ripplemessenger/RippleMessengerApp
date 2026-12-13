@@ -84,10 +84,6 @@ src/
   i18n/         # 9 语言包
 android/
   app/src/main/java/app/ripplemessenger/  # Kotlin 原生代码
-docs/
-  porting-status.md        # 功能移植进度（每次改动必更新）
-  component-conventions.md # UI 组件规范（开发前必读）
-  pages-features.md        # 页面功能清单
 ```
 
 ## 技术栈
